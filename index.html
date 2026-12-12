@@ -12062,11 +12062,28 @@ window.TODO_SEED = [
   function saveTodos(){
     try { localStorage.setItem('workbench_todos_v1', JSON.stringify(DATA.todos)); } catch(e){}
   }
+  function loadCoord(){
+    var key = 'workbench_coord_v1';
+    var seed = (window.COORD_DATA && typeof window.COORD_DATA === 'object') ? window.COORD_DATA : {说明:'',事项:[]};
+    var local = null;
+    try { local = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){ local = null; }
+    var data = (local && Array.isArray(local.事项)) ? local : JSON.parse(JSON.stringify(seed));
+    if(Array.isArray(seed.事项) && seed.事项.length){
+      var have = {};
+      (data.事项||[]).forEach(function(x){ have[x.事项] = 1; });
+      seed.事项.forEach(function(x){ if(!have[x.事项]){ data.事项.push(Object.assign({}, x)); } });
+    }
+    try { localStorage.setItem(key, JSON.stringify(data)); } catch(e){}
+    return data;
+  }
+  function saveCoord(){
+    try { localStorage.setItem('workbench_coord_v1', JSON.stringify(DATA.coord)); } catch(e){}
+  }
   function init(){
     DATA.sales = window.SALES_DATA || {};
     DATA.zc = window.ZC_DATA || {};
     DATA.product = window.PRODUCT_DATA || {整体:{},明细:[],按客户:[],按部门:[],按负责人:[],按状态:[]};
-    DATA.coord = window.COORD_DATA || {事项:[]};
+    DATA.coord = loadCoord();
     DATA.todos = loadTodos();
     showBanner('');
     renderAll();
@@ -12486,22 +12503,39 @@ window.TODO_SEED = [
   // ---------- 协调 ----------
   function renderCoord(){
     var c = DATA.coord||{事项:[]};
-    var rows=(c.事项||[]).map(function(x){
+    var items = c.事项||[];
+    var open = items.filter(function(x){ return x.状态!=='已完成'; });
+    var done = items.filter(function(x){ return x.状态==='已完成'; });
+    function row(x){
       var over = x.截止 && x.截止<todayStr && x.状态!=='已完成';
-      return '<tr>'+
+      var isDone = x.状态==='已完成';
+      return '<tr'+(isDone?' style="text-decoration:line-through;opacity:.55"':'')+'>'+
         '<td>'+ (x.链接? '<a href="'+esc(x.链接)+'" target="_blank" rel="noopener">'+esc(x.事项)+'</a>' : esc(x.事项)) + (over?' <span class="badge b-red">逾期</span>':'') +'</td>'+
         '<td>'+esc(x.涉及部门||'')+'</td>'+
         '<td>'+esc(x.负责人||'')+'</td>'+
         '<td style="white-space:nowrap">'+esc(x.截止||'')+'</td>'+
         '<td>'+badge(x.状态)+'</td>'+
         '<td>'+priBadge(x.优先级)+'</td>'+
+        '<td style="white-space:nowrap"><div style="display:flex;gap:6px">'+
+          '<button class="btn small" data-caction="'+(isDone?'reopen':'done')+'" data-cid="'+esc(x.事项)+'">'+(isDone?'重开':'完成')+'</button>'+
+          '<button class="btn small danger" data-caction="delete" data-cid="'+esc(x.事项)+'">删除</button>'+
+        '</div></td>'+
       '</tr>';
-    }).join('');
+    }
+    var head = '<table><thead><tr><th>事项</th><th>涉及部门</th><th>负责人</th><th>截止</th><th>状态</th><th>优先级</th><th>操作</th></tr></thead><tbody>';
     document.getElementById('tab-coord').innerHTML =
       '<p class="note">'+esc(c.说明||'')+'</p>'+
       '<div class="card"><h2>跨部门协调事项</h2>'+
-        (rows? '<table><thead><tr><th>事项</th><th>涉及部门</th><th>负责人</th><th>截止</th><th>状态</th><th>优先级</th></tr></thead><tbody>'+rows+'</tbody></table>'
-             :'<div class="empty">暂无协调事项</div>')+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'+
+          '<button class="btn small" id="cd-sync">复制同步文本</button>'+
+          '<span class="count">本机点「完成/删除」后，点「复制同步文本」发给我即可同步进数据源</span>'+
+        '</div>'+
+        (open.length? head+open.map(row).join('')+'</tbody></table>'
+                    :'<div class="empty">暂无未完成协调事项</div>')+
+      '</div>'+
+      '<div class="card"><div class="section-head"><h3>已完成（<span class="count">'+done.length+'</span>）</h3></div>'+
+        (done.length? head+done.map(row).join('')+'</tbody></table>'
+                    :'<div class="empty">完成后会在此留存记录</div>')+
       '</div>';
   }
 
@@ -12618,6 +12652,28 @@ window.TODO_SEED = [
     catch(e){ alert('复制失败，请手动长按复制：\n'+text); }
     ta.remove();
   }
+  function coordAction(action, id){
+    var c = DATA.coord||{事项:[]};
+    if(action==='delete'){
+      c.事项 = (c.事项||[]).filter(function(x){ return x.事项!==id; });
+    } else {
+      (c.事项||[]).forEach(function(x){
+        if(x.事项===id){
+          if(action==='done'){ x.状态='已完成'; }
+          else if(action==='reopen'){ x.状态='待处理'; }
+        }
+      });
+    }
+    saveCoord();
+    renderAll();
+  }
+  function copyCoordSyncText(){
+    var c = DATA.coord||{事项:[]};
+    var text = '【协调同步】\n' + JSON.stringify(c);
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ alert('已复制，粘贴发给我即可同步'); }, function(){ fallbackCopy(text); });
+    } else { fallbackCopy(text); }
+  }
 
   function addTodo(){
     var txt=document.getElementById('td-txt').value.trim();
@@ -12637,6 +12693,9 @@ window.TODO_SEED = [
   document.addEventListener('click', function(e){
     var el=e.target.closest('[data-action]');
     if(el){ todoAction(el.getAttribute('data-action'), el.getAttribute('data-id')); return; }
+    var ce=e.target.closest('[data-caction]');
+    if(ce){ coordAction(ce.getAttribute('data-caction'), ce.getAttribute('data-cid')); return; }
+    if(e.target && e.target.id==='cd-sync'){ copyCoordSyncText(); return; }
     if(e.target && e.target.id==='td-add'){ addTodo(); return; }
     if(e.target && e.target.id==='td-export'){ exportTodos(); return; }
     if(e.target && e.target.id==='td-sync'){ copySyncText(); return; }
