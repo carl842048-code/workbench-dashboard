@@ -11903,7 +11903,7 @@ window.COORD_DATA = {
       "涉及部门": "",
       "负责人": "",
       "截止": "",
-      "状态": "待处理",
+      "状态": "已完成",
       "优先级": "中",
       "链接": ""
     },
@@ -12170,10 +12170,10 @@ window.TODO_SEED = [
 
   // ---------- 后端自动同步（方案 B：本地服务 + 内网穿透） ----------
   function backendConfig(){
-    var def = { url:'https://4bea8e9d.r40.cpolar.top', token:'37bd370686f4e4243572c3f13a189c45' };
+    var def = { url:'https://4bea8e9d.r40.cpolar.top', token:'' };
     try {
       var c = JSON.parse(localStorage.getItem('workbench_backend_v1')||'null');
-      return c || def;
+      return (c && c.url) ? { url: c.url, token: c.token || '' } : def;
     } catch(e){ return def; }
   }
   function saveBackendConfig(){
