@@ -12113,6 +12113,63 @@ window.TODO_SEED = [
   function saveCoord(){
     try { localStorage.setItem('workbench_coord_v1', JSON.stringify(DATA.coord)); } catch(e){}
   }
+
+  // ---------- 后端自动同步（方案 B：本地服务 + 内网穿透） ----------
+  function backendConfig(){
+    try { return JSON.parse(localStorage.getItem('workbench_backend_v1')||'null') || {}; } catch(e){ return {}; }
+  }
+  function saveBackendConfig(){
+    var cfg = { url: (document.getElementById('be-url').value||'').trim(), token: (document.getElementById('be-token').value||'').trim() };
+    try { localStorage.setItem('workbench_backend_v1', JSON.stringify(cfg)); } catch(e){}
+    var st = document.getElementById('be-status');
+    if(st) st.textContent = cfg.url ? '已保存，待办/协调改动将自动同步到后端并重发公网。' : '已清空，暂时关闭自动同步。';
+  }
+  function flashBanner(msg){ showBanner(msg); setTimeout(function(){ showBanner(''); }, 3500); }
+  function postBackend(type, body){
+    var cfg = backendConfig();
+    var url = (cfg.url||'').replace(/\/+$/,'');
+    if(!url) return Promise.resolve({skipped:true});
+    var opts = { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) };
+    if(cfg.token) opts.headers['Authorization'] = 'Bearer ' + cfg.token;
+    return fetch(url + '/api/' + type, opts)
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, data:j}; }); })
+      .then(function(res){ if(res.ok){ flashBanner('已自动同步到后端'); } else { showBanner('后端同步失败：' + ((res.data&&res.data.error)||'请检查配置')); } })
+      .catch(function(e){ showBanner('后端同步失败：无法连接 ' + url + '（注意后端地址需 https:// 开头）'); });
+  }
+  function todoState(){
+    var active=[], done=[];
+    (DATA.todos||[]).forEach(function(t){
+      var o = Object.assign({}, t);
+      delete o['状态'];
+      if(t['状态']==='已完成'){ o['完成时间'] = t['完成时间'] || ''; done.push(o); }
+      else { delete o['完成时间']; active.push(o); }
+    });
+    return { active:active, done:done };
+  }
+  function syncTodos(){
+    var cfg = backendConfig();
+    if(!cfg.url) return;
+    var st = todoState();
+    postBackend('todo', { action:'replace', active:st.active, done:st.done });
+  }
+  function syncCoord(){
+    var cfg = backendConfig();
+    if(!cfg.url) return;
+    postBackend('coord', { action:'replace', '说明': (DATA.coord&&DATA.coord.说明)||'', '事项': (DATA.coord&&DATA.coord.事项)||[] });
+  }
+  function testBackend(){
+    var cfg = backendConfig();
+    var url = (cfg.url||'').replace(/\/+$/,'');
+    var st = document.getElementById('be-status');
+    if(!url){ if(st) st.textContent = '请先填写后端地址。'; return; }
+    var opts = { method:'GET' };
+    if(cfg.token) opts.headers = {'Authorization':'Bearer '+cfg.token};
+    fetch(url + '/api/health', opts)
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {ok:r.ok, data:j}; }); })
+      .then(function(res){ if(st) st.textContent = res.ok ? ('连接成功，后端正常') : ('连接失败：' + ((res.data&&res.data.error)||'非后端服务')); })
+      .catch(function(e){ if(st) st.textContent = '连接失败：无法访问 ' + url + '（注意后端地址需 https:// 开头）'; });
+  }
+
   function init(){
     DATA.sales = window.SALES_DATA || {};
     DATA.zc = window.ZC_DATA || {};
@@ -12613,6 +12670,15 @@ window.TODO_SEED = [
       '</div>'+
       '<div class="card"><div class="section-head"><h3>已完成（<span class="count">'+done.length+'</span>）</h3></div>'+
         (done.length? renderTodoList(done):'<div class="empty">完成后会在此留存记录</div>')+
+      '</div>'+
+      '<div class="card"><h2>后端自动同步（可选）</h2>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+
+          '<input id="be-url" type="text" placeholder="后端地址 https://xxx（内网穿透地址）" style="flex:1 1 240px;min-width:200px" value="'+esc(backendConfig().url||'')+'">'+
+          '<input id="be-token" type="text" placeholder="密钥（可选）" style="min-width:120px" value="'+esc(backendConfig().token||'')+'">'+
+          '<button class="btn primary" id="be-save">保存</button>'+
+          '<button class="btn small" id="be-test">测试连接</button>'+
+        '</div>'+
+        '<p class="note" id="be-status">配置后，待办与协调的完成/删除/新增会自动同步到后端并重发公网（地址需 https:// 开头）。</p>'+
       '</div>';
   }
 
@@ -12655,6 +12721,7 @@ window.TODO_SEED = [
     }
     saveTodos();
     renderAll();
+    syncTodos();
   }
   function exportTodos(){
     var blob = new Blob([JSON.stringify(DATA.todos, null, 2)], {type:'application/json'});
@@ -12714,6 +12781,7 @@ window.TODO_SEED = [
     }
     saveCoord();
     renderAll();
+    syncCoord();
   }
   function copyCoordSyncText(){
     var c = DATA.coord||{事项:[]};
@@ -12740,6 +12808,7 @@ window.TODO_SEED = [
     saveCoord();
     ['cd-txt','cd-dept','cd-owner','cd-due','cd-link'].forEach(function(id){ document.getElementById(id).value=''; });
     renderAll();
+    syncCoord();
   }
 
   function addTodo(){
@@ -12767,6 +12836,8 @@ window.TODO_SEED = [
     if(e.target && e.target.id==='td-add'){ addTodo(); return; }
     if(e.target && e.target.id==='td-export'){ exportTodos(); return; }
     if(e.target && e.target.id==='td-sync'){ copySyncText(); return; }
+    if(e.target && e.target.id==='be-save'){ saveBackendConfig(); return; }
+    if(e.target && e.target.id==='be-test'){ testBackend(); return; }
     if(e.target && e.target.id==='sd-apply'){ applySalesFilter(); return; }
     if(e.target && e.target.id==='sd-clear'){ salesFilter.start=''; salesFilter.end=''; renderSales(); return; }
     if(e.target && e.target.id==='zc-apply'){ applyZcFilter(); return; }
