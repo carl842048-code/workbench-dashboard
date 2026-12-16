@@ -162,7 +162,7 @@
 <script>
 window.SALES_DATA = {
   "说明": "由 build_sales_data.py 自动生成 · 数据源：客户成交情况统计表.xlsx（2025-2026）",
-  "更新时间": "2026-12-15 12:00",
+  "更新时间": "2026-12-15 12:05",
   "明细": [
     {
       "日期": "2025-07-04",
@@ -3031,7 +3031,7 @@ window.SALES_DATA = {
 <script>
 window.ZC_DATA = {
   "说明": "由 build_zc_data.py 自动生成 · 数据源：企业微信-微盘-我的空间-专车统计（2023-2026 专车/国内客户按月销售）",
-  "更新时间": "2026-12-15 12:00",
+  "更新时间": "2026-12-15 12:05",
   "明细": [
     {
       "日期": "2023-01-01",
@@ -9530,7 +9530,7 @@ window.ZC_DATA = {
 <script>
 window.PRODUCT_DATA = {
   "说明": "由 build_product_data.py 自动生成 · 数据源：企业微信-微盘-我的空间-大客户定制部门-伊家乐新品定制跟踪表",
-  "更新时间": "2026-12-15 12:00",
+  "更新时间": "2026-12-15 12:05",
   "整体": {
     "项目总数": 114,
     "待启动": 5,
@@ -12543,6 +12543,20 @@ window.TODO_SEED = [
     var head = '<table><thead><tr><th>事项</th><th>涉及部门</th><th>负责人</th><th>截止</th><th>状态</th><th>优先级</th><th>操作</th></tr></thead><tbody>';
     document.getElementById('tab-coord').innerHTML =
       '<p class="note">'+esc(c.说明||'')+'</p>'+
+      '<div class="card"><h2>新增协调事项</h2>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+
+          '<input id="cd-txt" type="text" placeholder="事项，例如：确认 XX 订单交期" style="flex:1 1 200px;min-width:180px">'+
+          '<input id="cd-dept" type="text" placeholder="涉及部门" style="min-width:100px">'+
+          '<input id="cd-owner" type="text" placeholder="负责人" style="min-width:90px">'+
+          '<input id="cd-due" type="date">'+
+          '<select id="cd-pri"><option>高</option><option selected>中</option><option>低</option></select>'+
+          '<button class="btn primary" id="cd-add">添加</button>'+
+        '</div>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px">'+
+          '<span class="count">链接（可选）：</span>'+
+          '<input id="cd-link" type="text" placeholder="https://..." style="flex:1 1 200px;min-width:180px">'+
+        '</div>'+
+      '</div>'+
       '<div class="card"><h2>跨部门协调事项</h2>'+
         '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px">'+
           '<button class="btn small" id="cd-sync">复制同步文本</button>'+
@@ -12692,6 +12706,25 @@ window.TODO_SEED = [
       navigator.clipboard.writeText(text).then(function(){ alert('已复制，粘贴发给我即可同步'); }, function(){ fallbackCopy(text); });
     } else { fallbackCopy(text); }
   }
+  function addCoordItem(){
+    var txt = document.getElementById('cd-txt').value.trim();
+    if(!txt){ document.getElementById('cd-txt').focus(); return; }
+    var item = {
+      '事项': txt,
+      '涉及部门': document.getElementById('cd-dept').value.trim(),
+      '负责人': document.getElementById('cd-owner').value.trim(),
+      '截止': document.getElementById('cd-due').value || '',
+      '状态': '待处理',
+      '优先级': document.getElementById('cd-pri').value,
+      '链接': document.getElementById('cd-link').value.trim()
+    };
+    var c = DATA.coord || {事项:[]};
+    c.事项 = (c.事项||[]).filter(function(x){ return x.事项 !== item.事项; });
+    c.事项.push(item);
+    saveCoord();
+    ['cd-txt','cd-dept','cd-owner','cd-due','cd-link'].forEach(function(id){ document.getElementById(id).value=''; });
+    renderAll();
+  }
 
   function addTodo(){
     var txt=document.getElementById('td-txt').value.trim();
@@ -12714,6 +12747,7 @@ window.TODO_SEED = [
     var ce=e.target.closest('[data-caction]');
     if(ce){ coordAction(ce.getAttribute('data-caction'), ce.getAttribute('data-cid')); return; }
     if(e.target && e.target.id==='cd-sync'){ copyCoordSyncText(); return; }
+    if(e.target && e.target.id==='cd-add'){ addCoordItem(); return; }
     if(e.target && e.target.id==='td-add'){ addTodo(); return; }
     if(e.target && e.target.id==='td-export'){ exportTodos(); return; }
     if(e.target && e.target.id==='td-sync'){ copySyncText(); return; }
@@ -12740,6 +12774,7 @@ window.TODO_SEED = [
 
   document.addEventListener('keydown', function(e){
     if(e.key==='Enter' && e.target && e.target.id==='td-txt'){ addTodo(); }
+    if(e.key==='Enter' && e.target && e.target.id==='cd-txt'){ addCoordItem(); }
   });
 
   document.addEventListener('change', function(e){
