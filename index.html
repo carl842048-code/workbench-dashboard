@@ -12228,6 +12228,35 @@ window.TODO_SEED = [
       .catch(function(e){ if(st) st.textContent = '连接失败：无法访问 ' + url + '（注意后端地址需 https:// 开头）'; });
   }
 
+  function todosFromRemote(d){
+    var list = [];
+    (d && d.active || []).forEach(function(x){ list.push(Object.assign({}, x, {'状态':'待办','完成时间':null})); });
+    (d && d.done || []).forEach(function(x){ list.push(Object.assign({}, x, {'状态':'已完成','完成时间':x['完成时间']||''})); });
+    return list;
+  }
+  function pullLatest(){
+    var cfg = backendConfig();
+    var url = (cfg.url||'').replace(/\/+$/,'');
+    if(!url || !cfg.token) return;   // 未配置密钥时不拉取，沿用本地缓存
+    var h = {'Content-Type':'application/json', 'Authorization':'Bearer '+cfg.token};
+    function get(type){
+      return fetch(url+'/api/'+type, {method:'POST', headers:h, body:JSON.stringify({action:'list'})})
+        .then(function(r){ return r.ok ? r.json() : Promise.reject(new Error('HTTP '+r.status)); });
+    }
+    Promise.all([get('todo'), get('coord')]).then(function(res){
+      var todo = res[0], coord = res[1];
+      if(!todo || !todo.ok || !coord || !coord.ok) throw new Error('bad data');
+      DATA.todos = todosFromRemote(todo.data);
+      DATA.coord = { '说明': (coord.data && coord.data.说明) || '', '事项': (coord.data && coord.data.事项) || [] };
+      saveTodos();
+      saveCoord();
+      renderAll();
+      flashBanner('已从后端拉取最新数据');
+    }).catch(function(e){
+      showBanner('后端拉取失败，已使用本地缓存（离线兜底）');
+    });
+  }
+
   function init(){
     DATA.sales = window.SALES_DATA || {};
     DATA.zc = window.ZC_DATA || {};
@@ -12236,6 +12265,7 @@ window.TODO_SEED = [
     DATA.todos = loadTodos();
     showBanner('');
     renderAll();
+    pullLatest();
   }
 
   function renderAll(){ renderOverview(); renderSales(); renderProduct(); renderCoord(); renderTodos(); }
