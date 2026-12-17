@@ -12256,7 +12256,7 @@ window.TODO_SEED = [
     var url = (cfg.url||'').replace(/\/+$/,'');
     if(!url) return Promise.resolve({ ok:false, status:0, skipped:true, error:'未配置后端地址' });
     var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var timer = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, timeoutMs||15000) : null;
+    var timer = ctl ? setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, timeoutMs||30000) : null;
     var headers = {'Content-Type':'application/json'};
     if(cfg.token) headers['Authorization'] = 'Bearer ' + cfg.token;
     return fetch(url + '/api/' + type, { method:'POST', headers:headers, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
@@ -12308,7 +12308,8 @@ window.TODO_SEED = [
     function step(){
       if(i >= q.length) return Promise.resolve(0);
       var it = q[i];
-      return apiPost(it.type, Object.assign({ action:'op' }, it.op)).then(function(res){
+      // 单条操作：{action:'op', op:{type:...}}；发布一次要 10~20 秒，超时给足 90 秒
+      return apiPost(it.type, { action:'op', op: it.op }, 90000).then(function(res){
         if(!res.ok){
           if(!silent) showBanner('后端同步失败（' + apiErrorText(res) + '），改动已存在本机，稍后自动重试（待同步 ' + (q.length - i) + ' 条）');
           return q.length - i;
