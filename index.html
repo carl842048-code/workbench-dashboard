@@ -230,6 +230,83 @@
     .side{gap:4px;padding:9px 10px}
     .tab{padding:8px 10px;gap:7px;font-size:13px}
   }
+
+  /* ---------- 金额下钻 ---------- */
+  .amt{font:inherit;font-variant-numeric:tabular-nums;color:#a9c9ff;background:none;border:none;border-bottom:1px dashed rgba(140,185,255,.42);padding:0 0 1px;cursor:pointer;transition:color .18s var(--ease),border-color .18s var(--ease)}
+  .amt::after{content:"›";margin-left:3px;font-size:11px;opacity:.6}
+  .amt:hover{color:#fff;border-bottom-color:#8ec5ff}
+  .kpi.clickable{cursor:pointer}
+  .kpi.clickable:active{transform:scale(.985)}
+  .mbar[data-drill]{cursor:pointer}
+  .mbar[data-drill]:hover .val{color:#fff}
+  .rank[data-drill]{cursor:pointer;border-radius:8px;margin-left:-6px;margin-right:-6px;padding:3px 6px;transition:background .18s var(--ease)}
+  .rank[data-drill]:hover{background:rgba(79,140,255,.09)}
+  .rank .chev{opacity:0;margin-left:4px;transition:opacity .18s}
+  .rank[data-drill]:hover .chev{opacity:.8}
+  tr.rowlink{cursor:pointer}
+
+  /* ---------- 明细抽屉 ---------- */
+  .drill{position:fixed;inset:0;z-index:100;display:flex;justify-content:flex-end;visibility:hidden;pointer-events:none}
+  .drill.open{visibility:visible;pointer-events:auto}
+  .drill-scrim{position:absolute;inset:0;background:rgba(3,7,16,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .32s var(--ease)}
+  .drill.open .drill-scrim{opacity:1}
+  .drill-panel{position:relative;width:min(620px,100vw);height:100%;display:flex;flex-direction:column;
+    background:linear-gradient(180deg,rgba(17,28,52,.97),rgba(9,16,32,.98));border-left:1px solid var(--line-strong);
+    box-shadow:-30px 0 80px rgba(2,6,16,.6);transform:translateX(102%);transition:transform .46s cubic-bezier(.32,.72,0,1)}
+  .drill.open .drill-panel{transform:none}
+  .drill-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:24px 22px 14px}
+  .drill-kicker{font-size:11.5px;font-weight:650;letter-spacing:.14em;color:#6ea8ff;margin-bottom:6px}
+  #drill-title{margin:0;font-size:23px;font-weight:750;letter-spacing:-.02em;line-height:1.2;color:#f2f7ff;word-break:break-word}
+  .drill-sub{margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .drill-close{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line-strong);background:rgba(255,255,255,.05);color:#cdd9f0;cursor:pointer;transition:background .18s,color .18s,transform .12s var(--ease)}
+  .drill-close:hover{background:rgba(255,255,255,.13);color:#fff}
+  .drill-close:active{transform:scale(.92)}
+  .drill-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0 22px 16px;border-bottom:1px solid var(--line)}
+  .dstat{min-width:0;padding:10px 13px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .dstat .k{font-size:11px;color:var(--muted);letter-spacing:.05em;font-weight:600;white-space:nowrap}
+  .dstat .v{margin-top:3px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;color:#eaf2ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dstat.hl{grid-column:1/-1;padding:14px 16px;background:linear-gradient(135deg,rgba(79,140,255,.18),rgba(34,211,238,.06));border-color:rgba(120,170,255,.3);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .dstat.hl .v{margin-top:4px;font-size:28px;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#a9cbff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .drill-body{flex:1;overflow:auto;padding:8px 22px 28px;overscroll-behavior:contain}
+  .dtable{width:100%;border-collapse:collapse;font-size:12.5px}
+  .dtable th{position:sticky;top:0;z-index:1;background:rgba(11,19,36,.97);text-align:left;padding:9px 8px;color:var(--muted);font-weight:600;font-size:11.5px;letter-spacing:.04em;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+  .dtable td{padding:9px 8px;border-bottom:1px solid rgba(148,178,238,.08);vertical-align:top;color:#d5e1f7}
+  .dtable td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#eaf2ff}
+  .dtable td.date{white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+  .dtable tr:hover td{background:rgba(79,140,255,.07)}
+  .dtable td.prod{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dtable td.who{font-weight:600;color:#e6efff;white-space:nowrap}
+  .dempty{padding:36px 0;text-align:center;color:var(--sub)}
+  body.drill-open{overflow:hidden}
+  @media (max-width:700px){
+    .drill{align-items:flex-end}
+    .drill-panel{width:100vw;height:88vh;border-left:none;border-top:1px solid var(--line-strong);border-radius:20px 20px 0 0;transform:translateY(103%)}
+    .drill.open .drill-panel{transform:none}
+    .drill-panel::before{content:"";position:absolute;left:50%;top:8px;width:38px;height:4px;border-radius:4px;background:rgba(255,255,255,.22);transform:translateX(-50%)}
+    .drill-head{padding:20px 16px 10px}
+    #drill-title{font-size:19px}
+    .drill-stats{padding:0 16px 12px;gap:8px}
+    .dstat{padding:8px 10px}
+    .dstat .v{font-size:13px}
+    .dstat.hl .v{font-size:26px}
+    .drill-body{padding:6px 12px 24px}
+  }
+
+
+  /* 手机端明细卡片 */
+  .dcards{display:none}
+  @media (max-width:700px){
+    .dtable{display:none}
+    .dcards{display:block;padding-top:2px}
+    .dcard{padding:12px 2px 11px;border-bottom:1px solid rgba(148,178,238,.09)}
+    .dc-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+    .dc-date{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+    .dc-amt{font-size:18px;font-weight:750;letter-spacing:-.01em;color:#f2f7ff;font-variant-numeric:tabular-nums}
+    .dc-mid{display:flex;gap:8px;align-items:baseline;margin-top:4px;min-width:0}
+    .dc-name{font-size:13.5px;font-weight:650;color:#e6efff;flex:none}
+    .dc-prod{font-size:12.5px;color:#b9c8e4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .dc-meta{margin-top:3px;font-size:11.5px;color:var(--sub)}
+  }
 </style>
 </head>
 <body>
@@ -291,10 +368,29 @@
   </main>
 </div>
 
+<!-- 销售额明细抽屉 -->
+<div id="drill" class="drill" aria-hidden="true">
+  <div class="drill-scrim" data-drill-close></div>
+  <aside class="drill-panel" role="dialog" aria-modal="true" aria-labelledby="drill-title">
+    <header class="drill-head">
+      <div class="drill-head-txt">
+        <div class="drill-kicker" id="drill-kicker">销售额明细</div>
+        <h3 id="drill-title">—</h3>
+        <div class="drill-sub" id="drill-sub"></div>
+      </div>
+      <button type="button" class="drill-close" data-drill-close aria-label="关闭明细" title="关闭（Esc）">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="drill-stats" id="drill-stats"></div>
+    <div class="drill-body" id="drill-body"></div>
+  </aside>
+</div>
+
 <script>
 window.SALES_DATA = {
   "说明": "由 build_sales_data.py 自动生成 · 数据源：客户成交情况统计表.xlsx（2025-2026）",
-  "更新时间": "2026-12-30 12:05",
+  "更新时间": "2026-12-31 08:49",
   "明细": [
     {
       "日期": "2025-07-04",
@@ -12676,7 +12772,7 @@ window.TODO_SEED = [
 
     document.getElementById('tab-overview').innerHTML =
       '<div class="kpis">'+
-        kpi('销售总额', fmt(salesTotal), '成交 '+(o.成交笔数||0)+' 笔 · '+(o.客户数||0)+' 个客户')+
+        kpi('销售总额', fmt(salesTotal), '成交 '+(o.成交笔数||0)+' 笔 · '+(o.客户数||0)+' 个客户 · 点击看明细', 'sales:all')+
         kpi('进行中产品项目', projIng+' 个', '共 '+(p.整体||{}).项目总数+' 个项目')+
         kpi('高优先级协调事项', coordHigh+' 项', '未完成且优先级=高')+
         kpi('未完成待办', todoOpen+' 项', '已完成 '+(t.length-todoOpen)+' 项')+
@@ -12720,9 +12816,9 @@ window.TODO_SEED = [
     if(/销售/.test(k)) return ['blue','wallet'];
     return ['blue','layers'];
   }
-  function kpi(k,v,d){
+  function kpi(k,v,d,drill){
     var t = kpiTone(k);
-    return '<div class="kpi" data-tone="'+t[0]+'">'+
+    return '<div class="kpi'+(drill?' clickable':'')+'" data-tone="'+t[0]+'"'+(drill?' data-drill="'+drill+'" role="button" tabindex="0"':'')+'>'+
       '<div class="kpi-top"><span class="k">'+esc(k)+'</span>'+
       '<span class="ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+KPI_SVG[t[1]]+'</svg></span></div>'+
       '<div class="v">'+esc(v)+'</div><div class="d">'+esc(d)+'</div></div>';
@@ -12879,16 +12975,16 @@ window.TODO_SEED = [
       var target = TARGETS[y];
       var rate = target? Math.round(actual/target*1000)/10 : 0;
       var ok = actual >= target;
-      return '<tr><td>'+esc(y)+' 年</td>'+
-        '<td style="text-align:right;white-space:nowrap">'+fmt(actual)+'</td>'+
+      return '<tr class="rowlink" data-drill="sales:year:'+esc(y)+'"><td>'+esc(y)+' 年</td>'+
+        '<td style="text-align:right;white-space:nowrap"><span class="amt">'+fmt(actual)+'</span></td>'+
         '<td style="text-align:right;white-space:nowrap">'+wan(target)+'</td>'+
-        '<td style="text-align:right;white-space:nowrap"><span style="color:'+(ok?'#16a34a':'#dc2626')+';font-weight:600">'+rate+'%</span> <span style="color:var(--muted);font-size:11px">'+(ok?'达标':'未达标')+'</span></td></tr>';
+        '<td style="text-align:right;white-space:nowrap"><span style="color:'+(ok?'#34d399':'#f87171')+';font-weight:600">'+rate+'%</span> <span style="color:var(--muted);font-size:11px">'+(ok?'达标':'未达标')+'</span></td></tr>';
     }).join('');
 
     var custRows = custs.map(function(x,i){
       var share = total? Math.round(x.销售额/total*100):0;
       return '<tr><td>'+(i+1)+'. '+esc(x.客户)+'</td><td>'+esc(x.国家||'')+'</td><td>'+x.笔数+'</td><td>'+fmtQty(x.套数)+'</td>'+
-        '<td style="text-align:right;white-space:nowrap">'+fmt(x.销售额)+'</td>'+
+        '<td style="text-align:right;white-space:nowrap"><button type="button" class="amt" data-drill="sales:cust:'+encodeURIComponent(x.客户)+'" title="查看 '+esc(x.客户)+' 的每一笔成交">'+fmt(x.销售额)+'</button></td>'+
         '<td style="min-width:110px"><div class="bar"><i style="width:'+share+'%"></i></div><span style="font-size:11px;color:var(--muted)">'+share+'%</span></td></tr>';
     }).join('');
 
@@ -12909,22 +13005,22 @@ window.TODO_SEED = [
         '</div>'+
       '</div>'+
       '<div class="kpis">'+
-        kpi('总销售额', fmt(total), salesRangeLabel())+
-        kpi('成交笔数', (o.成交笔数||0)+' 笔', (o.客户数||0)+' 个客户')+
+        kpi('总销售额', fmt(total), salesRangeLabel()+' · 点击看明细', 'sales:all')+
+        kpi('成交笔数', (o.成交笔数||0)+' 笔', (o.客户数||0)+' 个客户 · 点击看明细', 'sales:all')+
         kpi('产品种类数', (o.产品种类数||0)+' 种', '不同产品')+
         kpi('销售国家数', (o.销售国家数||0)+' 个', '覆盖国家/地区')+
       '</div>'+
       '<div class="card"><h2>年度目标与完成率</h2>'+
         '<table><thead><tr><th>年份</th><th style="text-align:right">销售额</th><th style="text-align:right">目标</th><th style="text-align:right">完成率</th></tr></thead><tbody>'+targetRows+'</tbody></table>'+
       '</div>'+
-      '<div class="card"><h2>按月销售趋势</h2>'+renderMonthly(monthly, maxMonth)+'</div>'+
+      '<div class="card"><h2>按月销售趋势</h2>'+renderMonthly(monthly, maxMonth, 'sales')+'</div>'+
       '<div class="card"><h2>按客户排名（'+custs.length+' 个）</h2>'+
         (custRows? '<table><thead><tr><th>客户</th><th>国家</th><th>笔数</th><th>套数</th><th style="text-align:right">销售额</th><th>占比</th></tr></thead><tbody>'+custRows+'</tbody></table>'
                  :'<div class="empty">暂无客户数据</div>')+
       '</div>'+
       '<div class="grid2">'+
-        '<div class="card"><h2>按国家</h2>'+renderRank(countries, total, '国家')+'</div>'+
-        '<div class="card"><h2>按产品</h2>'+renderRank(prods, total, '产品')+'</div>'+
+        '<div class="card"><h2>按国家</h2>'+renderRank(countries, total, '国家', 'sales:country:')+'</div>'+
+        '<div class="card"><h2>按产品</h2>'+renderRank(prods, total, '产品', 'sales:product:')+'</div>'+
       '</div>';
   }
 
@@ -12950,13 +13046,13 @@ window.TODO_SEED = [
     var custRows = custs.map(function(x,i){
       var share = total? Math.round(x.销售额/total*100):0;
       return '<tr><td>'+(i+1)+'. '+esc(x.客户)+'</td>'+
-        '<td style="text-align:right;white-space:nowrap">'+fmt(x.销售额)+'</td>'+
+        '<td style="text-align:right;white-space:nowrap"><button type="button" class="amt" data-drill="zc:cust:'+encodeURIComponent(x.客户)+'" title="查看 '+esc(x.客户)+' 的每月销售额">'+fmt(x.销售额)+'</button></td>'+
         '<td style="min-width:110px"><div class="bar"><i style="width:'+share+'%"></i></div><span style="font-size:11px;color:var(--muted)">'+share+'%</span></td></tr>';
     }).join('');
 
     var yearRows = yearsData.map(function(x){
       var share = total? Math.round(x.销售额/total*100):0;
-      return '<div class="rank"><div class="r-top"><span>'+esc(x.年份)+' 年</span><span style="color:var(--muted)">'+fmt(x.销售额)+'（'+share+'%）</span></div>'+
+      return '<div class="rank" data-drill="zc:year:'+encodeURIComponent(x.年份)+'" role="button" tabindex="0"><div class="r-top"><span>'+esc(x.年份)+' 年</span><span style="color:var(--muted)"><span class="amt">'+fmt(x.销售额)+'</span>（'+share+'%）</span></div>'+
         '<div class="bar"><i style="width:'+Math.round(x.销售额/(yearsData[0].销售额||1)*100)+'%"></i></div></div>';
     }).join('');
 
@@ -12977,35 +13073,37 @@ window.TODO_SEED = [
         '</div>'+
       '</div>'+
       '<div class="kpis">'+
-        kpi('总销售额', fmt(total), zcRangeLabel())+
+        kpi('总销售额', fmt(total), zcRangeLabel()+' · 点击看明细', 'zc:all')+
         kpi('客户数', (o.客户数||0)+' 个', '成交客户')+
         kpi('成交月份数', (o.成交月份数||0)+' 个月', '有成交的月份')+
         kpi('单月最高', wan(o.单月最高||0), '单月销售额峰值')+
       '</div>'+
-      '<div class="card"><h2>按月销售趋势</h2>'+renderMonthly(monthly, maxMonth)+'</div>'+
+      '<div class="card"><h2>按月销售趋势</h2>'+renderMonthly(monthly, maxMonth, 'zc')+'</div>'+
       '<div class="card"><h2>按客户排名（'+custs.length+' 个）</h2>'+
         (custRows? '<table><thead><tr><th>客户</th><th style="text-align:right">销售额</th><th>占比</th></tr></thead><tbody>'+custRows+'</tbody></table>'
                  :'<div class="empty">暂无客户数据</div>')+
       '</div>'+
       '<div class="card"><h2>按年汇总</h2>'+ (yearRows||'<div class="empty">暂无数据</div>') +'</div>';
   }
-  function renderMonthly(monthly, max){
+  function renderMonthly(monthly, max, kind){
+    var kd = kind === 'zc' ? 'zc' : 'sales';
     var bars = monthly.map(function(x){
       var h = Math.max(2, Math.round((+x.销售额||0)/max*140));
       var lab = x.月份.replace(/^20(\d{2})-0?(\d+)$/, '$1/$2');
-      return '<div class="mbar" title="'+esc(x.月份)+'：'+fmt(x.销售额)+'">'+
+      return '<div class="mbar" data-drill="'+kd+':month:'+encodeURIComponent(x.月份)+'" role="button" tabindex="0" title="'+esc(x.月份)+'：'+fmt(x.销售额)+'（点击看当月明细）">'+
         '<div class="val">'+wan(x.销售额)+'</div>'+
         '<div class="col" style="height:'+h+'px"></div>'+
         '<div class="lab">'+esc(lab)+'</div></div>';
     }).join('');
     return '<div class="monthly">'+bars+'</div>';
   }
-  function renderRank(list, total, key){
+  function renderRank(list, total, key, prefix){
     if(!list.length) return '<div class="empty">暂无数据</div>';
     var max = list[0].销售额||1;
     return list.map(function(x){
       var share = total? Math.round(x.销售额/total*100):0;
-      return '<div class="rank"><div class="r-top"><span>'+esc(x[key]||'')+'</span><span style="color:var(--muted)">'+fmt(x.销售额)+'（'+share+'%）</span></div>'+
+      var nm = x[key]||'';
+      return '<div class="rank" data-drill="'+(prefix||'')+encodeURIComponent(nm)+'" role="button" tabindex="0"><div class="r-top"><span>'+esc(nm)+'</span><span style="color:var(--muted)">'+fmt(x.销售额)+'（'+share+'%）<span class="chev">›</span></span></div>'+
         '<div class="bar"><i style="width:'+Math.round(x.销售额/max*100)+'%"></i></div></div>';
     }).join('');
   }
@@ -13343,7 +13441,124 @@ window.TODO_SEED = [
     todoAction('add', null, item);
   }
 
+  // ---------- 销售额明细抽屉：点击金额下钻到组成它的每一笔 ----------
+  var drillOpen = false, drillLastFocus = null;
+  function money(n){ n=+n||0; return '¥' + n.toLocaleString('zh-CN', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function sumAmt(rows){ var s=0; rows.forEach(function(x){ s += (+x['销售额']||0); }); return Math.round(s*100)/100; }
+  function sumQty(rows){ var s=0; rows.forEach(function(x){ s += (+x['套数']||0); }); return s; }
+  function sumComm(rows){ var s=0; rows.forEach(function(x){ s += (+x['提成']||0); }); return Math.round(s*100)/100; }
+
+  function drillData(spec){
+    var p = String(spec||'').split(':');
+    var board = p[0], kind = p[1], val = '';
+    try { val = decodeURIComponent(p.slice(2).join(':')); } catch(e){ val = p.slice(2).join(':'); }
+    var rows, title, sub, cards = [];
+
+    if(board === 'zc'){
+      var allZ = (DATA.zc && DATA.zc['明细'] || []).filter(zcInFilter);
+      rows = allZ.slice();
+      if(kind==='cust') rows = allZ.filter(function(x){ return x['客户']===val; });
+      else if(kind==='month') rows = allZ.filter(function(x){ return x['月份']===val; });
+      else if(kind==='year') rows = allZ.filter(function(x){ return (x['年']||(x['月份']||'').slice(0,4))===val; });
+      rows.sort(function(a,b){ var x=(a['月份']||'')+'', y=(b['月份']||'')+''; return x<y?1:(x>y?-1:0); });
+      title = kind==='all' ? '专车销售 · 全部明细' : val;
+      sub = kind==='all' ? ('筛选范围：'+zcRangeLabel()+' · 按客户×月份列出的每一条销售额') :
+            kind==='cust' ? '客户 · 组成该客户销售额的每个月' :
+            kind==='month' ? '月份 · 当月各客户的销售额' : '年份 · 当年每个客户每月的销售额';
+      var showCustZ = kind !== 'cust';
+      var zHtml = rows.map(function(x){
+        var amt = money(x['销售额']);
+        cards.push('<div class="dcard"><div class="dc-top"><span class="dc-date">'+esc(x['月份']||x['日期']||'—')+'</span><span class="dc-amt">'+amt+'</span></div>'+
+          (showCustZ ? '<div class="dc-mid"><span class="dc-name">'+esc(x['客户']||'—')+'</span></div>' : '')+'</div>');
+        return '<tr>'+
+          '<td class="date">'+esc(x['月份']||x['日期']||'—')+'</td>'+
+          (showCustZ ? '<td class="who">'+esc(x['客户']||'—')+'</td>' : '')+
+          '<td class="num">'+amt+'</td>'+
+        '</tr>';
+      }).join('');
+      var zCols = showCustZ ? ['月份','客户','销售额'] : ['月份','销售额'];
+      return { rows:rows, title:title, sub:sub, cols:zCols, numCols:showCustZ?[2]:[1], html:zHtml, cards:cards.join(''),
+        stats:[['合计销售额',money(sumAmt(rows)),1],['记录条数',rows.length+' 条',0]] };
+    }
+
+    var allS = (DATA.sales && DATA.sales['明细'] || []).filter(salesInFilter);
+    rows = allS.slice();
+    if(kind==='cust') rows = allS.filter(function(x){ return x['客户']===val; });
+    else if(kind==='month') rows = allS.filter(function(x){ return x['月份']===val; });
+    else if(kind==='year') rows = allS.filter(function(x){ return ((x['日期']||'')+'').slice(0,4)===val; });
+    else if(kind==='country') rows = allS.filter(function(x){ return (x['国家']||'未标注')===val; });
+    else if(kind==='product') rows = allS.filter(function(x){ return (x['产品']||'未标注')===val; });
+    rows.sort(function(a,b){ var x=(a['日期']||'')+'', y=(b['日期']||'')+''; return x<y?1:(x>y?-1:0); });
+    title = kind==='all' ? '全部成交明细' : val;
+    sub = kind==='all' ? ('筛选范围：'+salesRangeLabel()+' · 共 '+rows.length+' 笔成交') :
+          kind==='cust' ? '客户 · 组成该客户销售额的每一笔成交，按日期倒序' :
+          kind==='month' ? '月份 · 当月每一笔成交，按日期倒序' :
+          kind==='year' ? '年份 · 当年每一笔成交，按日期倒序' :
+          kind==='country' ? '国家/地区 · 该地区每一笔成交，按日期倒序' : '产品 · 该产品每一笔成交，按日期倒序';
+    var showCustS = kind !== 'cust';
+    var sHtml = rows.map(function(x){
+      var amt = money(x['销售额']);
+      var comm = +x['提成'] ? money(x['提成']) : '—';
+      var qty = +x['套数'] ? fmtQty(x['套数']) : '—';
+      cards.push('<div class="dcard"><div class="dc-top"><span class="dc-date">'+esc(x['日期']||'—')+'</span><span class="dc-amt">'+amt+'</span></div>'+
+        '<div class="dc-mid">'+(showCustS ? '<span class="dc-name">'+esc(x['客户']||'—')+'</span>' : '')+'<span class="dc-prod">'+esc(x['产品']||'—')+'</span></div>'+
+        '<div class="dc-meta">'+esc(x['国家']||'—')+' · 套数 '+qty+' · 提成 '+comm+'</div></div>');
+      return '<tr>'+
+        '<td class="date">'+esc(x['日期']||'—')+'</td>'+
+        (showCustS ? '<td class="who">'+esc(x['客户']||'—')+'</td>' : '')+
+        '<td class="prod" title="'+esc(x['产品']||'')+'">'+esc(x['产品']||'—')+'</td>'+
+        '<td class="date">'+esc(x['国家']||'—')+'</td>'+
+        '<td class="num">'+qty+'</td>'+
+        '<td class="num">'+amt+'</td>'+
+        '<td class="num" style="color:var(--muted)">'+comm+'</td>'+
+      '</tr>';
+    }).join('');
+    var sCols = showCustS ? ['日期','客户','产品','国家','套数','销售额','提成'] : ['日期','产品','国家','套数','销售额','提成'];
+    return { rows:rows, title:title, sub:sub, cols:sCols, numCols: showCustS ? [5,6] : [4,5], html:sHtml, cards:cards.join(''),
+      stats:[['合计销售额',money(sumAmt(rows)),1],['成交笔数',rows.length+' 笔',0],['套数',fmtQty(sumQty(rows)),0],['提成合计',money(sumComm(rows)),0]] };
+  }
+
+  function openDrill(spec){
+    var d = drillData(spec);
+    var box = document.getElementById('drill');
+    if(!box || !d) return;
+    var th = d.cols.map(function(c,i){
+      var isNum = d.numCols.indexOf(i) >= 0;
+      return '<th'+(isNum?' style="text-align:right"':'')+'>'+esc(c)+'</th>';
+    }).join('');
+    document.getElementById('drill-title').textContent = d.title;
+    document.getElementById('drill-sub').textContent = d.sub;
+    document.getElementById('drill-stats').innerHTML = d.stats.map(function(s){
+      return '<div class="dstat'+(s[2]?' hl':'')+'"><div class="k">'+esc(s[0])+'</div><div class="v">'+esc(s[1])+'</div></div>';
+    }).join('');
+    var body = document.getElementById('drill-body');
+    body.innerHTML = d.rows.length
+      ? '<table class="dtable"><thead><tr>'+th+'</tr></thead><tbody>'+d.html+'</tbody></table><div class="dcards">'+d.cards+'</div>'
+      : '<div class="dempty">这个范围内没有成交记录</div>';
+    body.scrollTop = 0;
+    drillLastFocus = document.activeElement;
+    box.classList.add('open');
+    box.setAttribute('aria-hidden','false');
+    document.body.classList.add('drill-open');
+    drillOpen = true;
+    var cb = box.querySelector('.drill-close');
+    if(cb) cb.focus({preventScroll:true});
+  }
+  function closeDrill(){
+    var box = document.getElementById('drill');
+    if(!box || !drillOpen) return;
+    box.classList.remove('open');
+    box.setAttribute('aria-hidden','true');
+    document.body.classList.remove('drill-open');
+    drillOpen = false;
+    if(drillLastFocus && drillLastFocus.focus){ try { drillLastFocus.focus({preventScroll:true}); } catch(e){} }
+  }
+
   document.addEventListener('click', function(e){
+    var dc = e.target.closest ? e.target.closest('[data-drill-close]') : null;
+    if(dc){ closeDrill(); return; }
+    var dd = e.target.closest ? e.target.closest('[data-drill]') : null;
+    if(dd){ e.preventDefault(); openDrill(dd.getAttribute('data-drill')); return; }
     var el=e.target.closest('[data-action]');
     if(el){ todoAction(el.getAttribute('data-action'), el.getAttribute('data-id')); return; }
     var ce=e.target.closest('[data-caction]');
@@ -13383,6 +13598,10 @@ window.TODO_SEED = [
   document.addEventListener('keydown', function(e){
     if(e.key==='Enter' && e.target && e.target.id==='td-txt'){ addTodo(); }
     if(e.key==='Enter' && e.target && e.target.id==='cd-txt'){ addCoordItem(); }
+    if(e.key==='Escape'){ closeDrill(); }
+    if((e.key==='Enter' || e.key===' ') && e.target && e.target.getAttribute && e.target.getAttribute('data-drill')){
+      e.preventDefault(); openDrill(e.target.getAttribute('data-drill'));
+    }
   });
 
   document.addEventListener('change', function(e){
